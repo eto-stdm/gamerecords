@@ -4,6 +4,7 @@ using gamerecords.Models;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -19,7 +20,8 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using static System.Net.Mime.MediaTypeNames;
-
+using Microsoft.Win32;
+using System.IO;
 
 namespace gamerecords.Pages
 {
@@ -38,6 +40,90 @@ namespace gamerecords.Pages
         {
             InitializeComponent();
             this.game = game;
+
+            // Инициализация графика (со стилизацией)
+
+            // Кисти
+            var bgColor = ColorTranslator.FromHtml(System.Windows.Application.Current.Resources["DarkGreenBrush"].ToString());
+            var accentColor = ColorTranslator.FromHtml(System.Windows.Application.Current.Resources["EmeraldBrush"].ToString());
+            //var gridColor = ColorTranslator.FromHtml(System.Windows.Application.Current.Resources["EmeraldBrush"].ToString());
+            var gridColor = System.Drawing.Color.FromArgb(45, 52, 66);     // сменить цвет
+            var textColor = ColorTranslator.FromHtml(System.Windows.Application.Current.Resources["LightGrayBrush"].ToString());
+
+
+            StatChart.ChartAreas.Add(new ChartArea("Main")
+            {
+                BackColor = bgColor,
+
+                AxisX =
+                {
+                    Title = "Дата забега",
+                    TitleFont = new Font("/Fonts/#Inter Medium", 10f, System.Drawing.FontStyle.Bold),
+                    TitleForeColor = System.Drawing.Color.Gray,
+
+                    LineColor = gridColor,
+                    MajorTickMark = {LineColor = gridColor},
+                    LabelStyle = {
+                        ForeColor = textColor,
+                        Font = new Font("/Fonts/#Inter Medium", 9f),
+                    },
+                    MajorGrid = {
+                        LineColor = gridColor,
+                        LineDashStyle = ChartDashStyle.Dash,
+                    },
+                    IsMarginVisible = true,
+                },
+
+                AxisY =
+                {
+                    Title = "Время прохождения",
+                    TitleFont = new Font("/Fonts/#Inter Medium", 10f, System.Drawing.FontStyle.Bold),
+                    TitleForeColor = System.Drawing.Color.Gray,
+
+                    LineColor = gridColor,
+                    MajorTickMark = {LineColor = gridColor},
+                    LabelStyle = {
+                        ForeColor = textColor,
+                        Font = new Font("/Fonts/#Inter Medium", 9f),
+                    },
+                    MajorGrid = {
+                        LineColor = gridColor,
+                        LineDashStyle = ChartDashStyle.Dash,
+                    },
+                    IsStartedFromZero = false,
+                },
+            });
+
+        
+            StatChart.Series.Add(new Series("Время забегов")
+            {
+                ChartArea = "Main",
+                //ChartType = SeriesChartType.Line,
+                IsValueShownAsLabel = true,
+                LabelFormat = "HH:mm:ss",
+
+                ChartType = SeriesChartType.SplineArea,
+                BorderWidth = 3,
+                BorderColor = accentColor,
+                Color = System.Drawing.Color.FromArgb(55, accentColor),
+                MarkerStyle = MarkerStyle.Circle,
+                MarkerSize = 9,
+                MarkerColor = bgColor,
+                MarkerBorderColor = accentColor,
+                MarkerBorderWidth = 2,
+
+
+                LabelForeColor = System.Drawing.Color.White,
+                Font = new Font("Segoe UI", 9f, System.Drawing.FontStyle.Bold),
+                SmartLabelStyle = { Enabled = true },
+            });
+
+
+            StatChart.ChartAreas[0].AxisY.LabelStyle.Format = "HH:mm:ss";
+            StatChart.Legends.Clear();
+            StatChart.BackColor = bgColor;
+
+
 
             // Изменение раздела
             ChangeBorder();
@@ -101,13 +187,6 @@ namespace gamerecords.Pages
 
             // Заполнение списка гайдов
             GuidesLB.ItemsSource = Core.Context.Guides.Where(x => x.Games.id == game.id).ToList();
-
-            // Инициализация графика
-            StatChart.ChartAreas.Add(new ChartArea("Main"));
-            StatChart.Series.Add(new Series("Точки"));
-
-            StatChart.Series["Точки"].ChartArea = "Main";
-            StatChart.Series["Точки"].ChartType = SeriesChartType.Line;
         }
 
         /// <summary>
@@ -139,6 +218,30 @@ namespace gamerecords.Pages
         }
 
         /// <summary>
+        /// Изменение подкатегории (по умолчанию - лидерборд)
+        /// </summary>
+        private void ChangeSubcategory(object sender = null, RoutedEventArgs e = null)
+        {
+            // По умолчанию отображаются лидерборды
+            if (sender == null) { LBSP.Visibility = Visibility.Visible; return; }
+
+            var btn = (System.Windows.Controls.Button)sender;
+            LBSP.Visibility = Visibility.Collapsed;
+            StatSP.Visibility = Visibility.Collapsed;
+
+            switch (btn.Name)
+            {
+                case "LBBtn":
+                    LBSP.Visibility = Visibility.Visible;
+                    break;
+                case "StatBtn":
+                    StatSP.Visibility = Visibility.Visible;
+                    break;
+                default: break;
+            }
+        }
+
+        /// <summary>
         /// Обработка двойного нажатия на запись в лидерборде
         /// </summary>
         private void LeaderboardLB_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -156,10 +259,6 @@ namespace gamerecords.Pages
         private void RulesBtn_Click(object sender, RoutedEventArgs e)
         {
             Core.ShowAppDialog(() => new RulesDialog(FindGameCategory()));
-
-            //RulesDialog dialog = new RulesDialog(FindGameCategory());
-            //dialog.Owner = System.Windows.Application.Current.MainWindow;
-            //dialog.ShowDialog();
         }
 
         /// <summary>
@@ -195,7 +294,16 @@ namespace gamerecords.Pages
                 .GroupBy(x => x.player_id)
                 .Select(x => x.OrderBy(y => y.total_time).FirstOrDefault())
                 .ToList();
-            LeaderboardLB.ItemsSource = curOnePlayerRecords;
+            LeaderboardLB.ItemsSource = curOnePlayerRecords.OrderBy(x => x.total_time);
+
+            List<Records> r = curCatRecords.OrderBy(x => x.date).ToList();
+            List<DateTime> m1 = r.Select(x => x.date).ToList();
+            //List<TimeSpan> m2 = r.Select(x => x.total_time).ToList();
+            List<DateTime> m2 = r.Select(x => DateTime.MinValue.Add(x.total_time)).ToList();
+
+ 
+
+            StatChart.Series["Время забегов"].Points.DataBindXY(m1, m2);
         }
 
         /// <summary>
@@ -225,6 +333,33 @@ namespace gamerecords.Pages
         private void GoBackBtn_Click(object sender, RoutedEventArgs e)
         {
             NavigationService.Navigate(new CatalogPage());
+        }
+
+        private void ExportBtn_Click(object sender, RoutedEventArgs e)
+        {
+            string temp = CategoryCB.SelectedItem.ToString();
+            string catname = Core.Context.GamesCategories.First(x => x.game_id == game.id && x.Categories.category == temp).Categories.category;
+
+            string safeFileName = string.Join("_", $"StatChart_{game.name}_{catname}".Split(System.IO.Path.GetInvalidFileNameChars()));
+            safeFileName = string.Join("_", $"StatChart_{game.name}_{catname}".Split(' '));
+
+            Microsoft.Win32.SaveFileDialog saveDialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = "PNG Image|*.png|JPEG Image|*.jpg|BMP Image|*.bmp",
+                Title = "Сохранить график как изображение",
+                FileName = safeFileName,
+            };
+
+            if (saveDialog.ShowDialog() == true)
+            {
+                ChartImageFormat format = ChartImageFormat.Png;
+
+                if (saveDialog.FileName.EndsWith(".jpg")) { format = ChartImageFormat.Jpeg; }
+                else if (saveDialog.FileName.EndsWith(".bmp")) { format = ChartImageFormat.Bmp; }
+
+                StatChart.SaveImage(saveDialog.FileName, format);
+                Core.ShowAppDialog(() => new DefaultOKDialog("График успешно сохранён!"));
+            }
         }
     }
 }

@@ -355,7 +355,7 @@
     </Style>
 
     <Style x:Key="ListBoxLeaderGame" TargetType="ListBox" BasedOn="{StaticResource ListBoxBase}">
-        <Setter Property="Height" Value="400"/>
+        <Setter Property="Height" Value="300"/>
         <Setter Property="Background" Value="{DynamicResource DarkGreenBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource DarkGreenBrush}"/>
     </Style>
@@ -398,9 +398,14 @@
 
     <!--#region Статистика-->
     <Style x:Key="ChartGame" TargetType="WindowsFormsHost">
-        <Setter Property="Height" Value="100"/>
-        <Setter Property="Width" Value="100"/>
+        <Setter Property="Height" Value="300"/>
+        <Setter Property="Width" Value="600"/>
         <Setter Property="Margin" Value="10"/>
+    </Style>
+
+    <Style x:Key="ExportBtnGame" TargetType="Button" BasedOn="{StaticResource ButtonLeaderGame}">
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="Margin" Value="0,5,15,5"/>
     </Style>
     <!--#endregion-->
     <!--#endregion-->
@@ -474,6 +479,7 @@
     <Style x:Key="ComboBoxProfile" TargetType="ComboBox" BasedOn="{StaticResource ComboBoxSignUp}">
         <Setter Property="Margin" Value="10"/>
     </Style>
+    
     <Style x:Key="TextSecondGame" TargetType="TextBlock" BasedOn="{StaticResource TextLeaderGame}">
         <Setter Property="Margin" Value="10,0,0,0"/>
     </Style>

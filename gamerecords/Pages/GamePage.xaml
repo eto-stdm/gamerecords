@@ -66,10 +66,8 @@
         </Border>
 
         <!--Лидерборд-->
-        <Border Style="{DynamicResource BorderUsual}" x:Name="GameLeaderboardB" Visibility="Collapsed">
+        <Border Style="{DynamicResource BorderUsual}" x:Name="GameLeaderboardB" Visibility="Visible">
             <StackPanel>
-
-                <!--Информация по категориям-->
                 <Grid Style="{DynamicResource GridCentered}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="360"/>
@@ -77,62 +75,89 @@
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="50"/>
+                        <RowDefinition Height="50"/>
                     </Grid.RowDefinitions>
 
-                    <ComboBox x:Name="CategoryCB" Grid.Column="0" Style="{DynamicResource ComboBoxLeaderGame}" SelectionChanged="CategoryCB_SelectionChanged"/>
-                    <StackPanel Grid.Column="1" Style="{DynamicResource SPMainGame}">
+                    <ComboBox x:Name="CategoryCB" Grid.Row="0" Grid.Column="0" Style="{DynamicResource ComboBoxLeaderGame}" SelectionChanged="CategoryCB_SelectionChanged"/>
+
+                    <StackPanel Grid.Row="1" Grid.Column="0" Style="{DynamicResource SPMainGame}" HorizontalAlignment="Left">
+                        <Button x:Name="LBBtn" Content="Лидерборд" Style="{DynamicResource ButtonRulesLeaderGame}" Click="ChangeSubcategory"/>
+                        <Button x:Name="StatBtn" Content="Статистика" Style="{DynamicResource ButtonRulesLeaderGame}" Click="ChangeSubcategory"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.Column="1" Style="{DynamicResource SPMainGame}">
                         <Button x:Name="RulesBtn" Content="Правила" Style="{DynamicResource ButtonRulesLeaderGame}" Click="RulesBtn_Click"/>
                         <Button x:Name="SubmitRunBtn" Content="Опубликовать забег" Style="{DynamicResource ButtonLeaderGame}" Click="SubmitRunBtn_Click"/>
                     </StackPanel>
                 </Grid>
+                <StackPanel x:Name="LBSP">
 
-                <!--Заголовок либерборда-->
-                <Border>
-                    <Grid Style="{DynamicResource GridLeaderGame}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1*"/>
-                        <ColumnDefinition Width="1*"/>
-                        <ColumnDefinition Width="1*"/>
-                        <ColumnDefinition Width="1*"/>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="40"/>
-                    </Grid.RowDefinitions>
+                    <!--Информация по категориям-->
+                    
 
-                    <TextBlock Grid.Column="0" Text="Игрок" Style="{DynamicResource TextLeaderGame}"/>
-                    <TextBlock Grid.Column="1" Text="Время" Style="{DynamicResource TextLeaderGame}"/>
-                    <TextBlock Grid.Column="2" Text="Дата" Style="{DynamicResource TextLeaderGame}"/>
-                    <TextBlock Grid.Column="3" Text="Платформа" Style="{DynamicResource TextLeaderGame}"/>
-                    </Grid>
-                </Border>
+                    <!--Заголовок либерборда-->
+                    <Border>
+                        <Grid Style="{DynamicResource GridLeaderGame}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="1*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="40"/>
+                        </Grid.RowDefinitions>
 
-                <!--Список рекордов-->
-                <ListBox x:Name="LeaderboardLB" Style="{DynamicResource ListBoxLeaderGame}" MouseDoubleClick="LeaderboardLB_MouseDoubleClick">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <Grid Style="{DynamicResource GridLBGame}" ToolTip="Дважды нажмите для просмотра видео">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="1*"/>
-                                        <ColumnDefinition Width="1*"/>
-                                        <ColumnDefinition Width="1*"/>
-                                        <ColumnDefinition Width="1*"/>
-                                    </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Игрок" Style="{DynamicResource TextLeaderGame}"/>
+                        <TextBlock Grid.Column="1" Text="Время" Style="{DynamicResource TextLeaderGame}"/>
+                        <TextBlock Grid.Column="2" Text="Дата" Style="{DynamicResource TextLeaderGame}"/>
+                        <TextBlock Grid.Column="3" Text="Платформа" Style="{DynamicResource TextLeaderGame}"/>
+                        </Grid>
+                    </Border>
 
-                                    <TextBlock Grid.Column="0" Text="{Binding Players.nickname}" Style="{DynamicResource TextLeaderGame}"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding total_time}" Style="{DynamicResource TextLeaderGame}"/>
-                                    <TextBlock Grid.Column="2" Text="{Binding date, StringFormat=dd.MM.yyyy hh:mm:ss}" Style="{DynamicResource TextLeaderGame}"/>
-                                    <TextBlock Grid.Column="3" Text="{Binding GamesPlatforms.Platforms.platform}" Style="{DynamicResource TextLeaderGame}"/>
+                    <!--Список рекордов-->
+                    <ListBox x:Name="LeaderboardLB" Style="{DynamicResource ListBoxLeaderGame}" MouseDoubleClick="LeaderboardLB_MouseDoubleClick">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Style="{DynamicResource GridLBGame}" ToolTip="Дважды нажмите для просмотра видео">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1*"/>
+                                            <ColumnDefinition Width="1*"/>
+                                            <ColumnDefinition Width="1*"/>
+                                            <ColumnDefinition Width="1*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Grid.Column="0" Text="{Binding Players.nickname}" Style="{DynamicResource TextLeaderGame}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding total_time}" Style="{DynamicResource TextLeaderGame}"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding date, StringFormat=dd.MM.yyyy hh:mm:ss}" Style="{DynamicResource TextLeaderGame}"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding GamesPlatforms.Platforms.platform}" Style="{DynamicResource TextLeaderGame}"/>
+                                    </Grid>
                                 </Grid>
-                            </Grid>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                    <ListBox.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel/>
-                        </ItemsPanelTemplate>
-                    </ListBox.ItemsPanel>
-                </ListBox>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                    </ListBox>
+                </StackPanel>
+
+                <StackPanel x:Name="StatSP" Visibility="Collapsed">
+                    
+                    <!--График-->
+                    <TextBlock Text="Время забегов" Style="{DynamicResource SecondHeaderGame}"/>
+                    <WindowsFormsHost Style="{DynamicResource ChartGame}">
+                        <charts:Chart x:Name="StatChart">
+                            <charts:Chart.Legends>
+                                <charts:Legend>
+                                </charts:Legend>
+                            </charts:Chart.Legends>
+                        </charts:Chart>
+                    </WindowsFormsHost>
+                    <Button x:Name="ExportBtn" Content="Экспорт графика" Style="{DynamicResource ExportBtnGame}" Click="ExportBtn_Click"/>
+                </StackPanel>
             </StackPanel>
         </Border>
 
@@ -196,27 +221,13 @@
         </Border>
 
         <!--Статистика-->
-        <Border Style="{DynamicResource BorderUsual}" x:Name="GameStatsB" Visibility="Collapsed">
+        <Border Style="{DynamicResource BorderProfile}" x:Name="GameStatsB" Visibility="Collapsed">
             <StackPanel>
                 <!--Текстовая статистика-->
-                <StackPanel>
-                    <TextBlock x:Name="StatTotalRunsTB" Text="Общее число забегов: " Style="{DynamicResource SecondHeaderGame}"/>
-                    <TextBlock x:Name="StatTotalTimeTB" Text="Общее время забегов: " Style="{DynamicResource SecondHeaderGame}"/>
-                    <TextBlock x:Name="StatTotalPlayersTB" Text="Количество игроков: " Style="{DynamicResource SecondHeaderGame}"/>
-                    <TextBlock x:Name="StatTotalGuidesTB" Text="Количество гайдов: " Style="{DynamicResource SecondHeaderGame}"/>
-                </StackPanel>
-
-                <!--График-->
-                <StackPanel>
-                    <WindowsFormsHost Style="{DynamicResource ChartGame}">
-                        <charts:Chart x:Name="StatChart">
-                            <charts:Chart.Legends>
-                                <charts:Legend>
-                                </charts:Legend>
-                            </charts:Chart.Legends>
-                        </charts:Chart>
-                    </WindowsFormsHost>
-                </StackPanel>
+                <TextBlock x:Name="StatTotalRunsTB" Text="Общее число забегов: " Style="{DynamicResource SecondHeaderGame}"/>
+                <TextBlock x:Name="StatTotalTimeTB" Text="Общее время забегов: " Style="{DynamicResource SecondHeaderGame}"/>
+                <TextBlock x:Name="StatTotalPlayersTB" Text="Количество игроков: " Style="{DynamicResource SecondHeaderGame}"/>
+                <TextBlock x:Name="StatTotalGuidesTB" Text="Количество гайдов: " Style="{DynamicResource SecondHeaderGame}"/>
             </StackPanel>
         </Border>
     </StackPanel>

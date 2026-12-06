@@ -22,6 +22,7 @@ namespace gamerecords
     /// </summary>
     public partial class MainWindow : Window
     {
+        private bool isThemeChanging = false;
         /// <summary>
         /// Конструктор окна MainWindow
         /// </summary>
@@ -54,12 +55,21 @@ namespace gamerecords
         /// </summary>
         private void ChooseThemeCB_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            switch(ChooseThemeCB.SelectedItem.ToString())
+            if (isThemeChanging || ChooseThemeCB.SelectedItem == null) return;
+
+            string selectedTheme = ChooseThemeCB.SelectedItem.ToString();
+            isThemeChanging = true;
+
+            switch (selectedTheme) ///////////////////////////////////////////////ewrwerwerwerwerwerwer
             {
                 case "Стандартная": Core.ApplyTheme("Styles/DictionaryDefault.xaml"); break;
                 case "По заданию": Core.ApplyTheme("Styles/DictionaryTask.xaml"); break;
                 default: break;
             }
+
+            ChooseThemeCB.SelectedItem = selectedTheme;
+            isThemeChanging = false;
+
             if (Core.current_player != null)
             {
                 Core.current_player.theme = ChooseThemeCB.SelectedItem.ToString();
@@ -70,17 +80,20 @@ namespace gamerecords
 
         public void AutoChangeTheme()
         {
-            var userTheme = Core.current_player.theme;
-            if (userTheme != null)
+            var userTheme = Core.current_player?.theme;
+            if (string.IsNullOrEmpty(userTheme)) return;
+
+            isThemeChanging = true;
+
+            switch (userTheme)
             {
-                switch (userTheme)
-                {
-                    case "Стандартная": Core.ApplyTheme("Styles/DictionaryDefault.xaml"); break;
-                    case "По заданию": Core.ApplyTheme("Styles/DictionaryTask.xaml"); break;
-                    default: break;
-                }
+                case "Стандартная": Core.ApplyTheme("Styles/DictionaryDefault.xaml"); break;
+                case "По заданию": Core.ApplyTheme("Styles/DictionaryTask.xaml"); break;
+                default: break;
             }
+
             ChooseThemeCB.SelectedItem = userTheme;
+            isThemeChanging = false;
         }
 
         /// <summary>

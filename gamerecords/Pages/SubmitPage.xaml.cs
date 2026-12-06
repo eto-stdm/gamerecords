@@ -107,7 +107,7 @@ namespace gamerecords.Pages
             }
 
             // Парсинг времени забега
-            if (!TimeSpan.TryParse(TimeTB.Text, out TimeSpan time) || (time.Hours > 23) || (time.Days > 0))
+            if ((TimeTB.Text.Length != 8) || !TimeSpan.TryParse(TimeTB.Text, out TimeSpan time) || (time.Hours > 23) || (time.Days > 0))
             {
                 Core.ShowAppDialog(() => new DefaultOKDialog("Время забега заполнено неверно!"));
                 return;
